@@ -695,10 +695,13 @@ FRIEND_PROFILES.forEach(profile=>{
  photo.hidden=true;
  const setPhoto=(index)=>{
   photoIndex=(index+profileImages.length)%profileImages.length;
-  photo.src='/'+profileImages[photoIndex];
+  const imageSource=profileImages[photoIndex];
+  photo.src=/^https?:\\/\\//i.test(imageSource) ? imageSource : '/'+imageSource;
   photo.onerror=()=>{
    photo.onerror=null;
-   photo.src='https://raw.githubusercontent.com/BanadeshMalipatil/banadeshmalipatil.github.io/main/'+profileImages[photoIndex];
+   if(!/^https?:\\/\\//i.test(imageSource)){
+    photo.src='https://raw.githubusercontent.com/BanadeshMalipatil/banadeshmalipatil.github.io/main/'+imageSource;
+   }
   };
   photoCount.textContent=(photoIndex+1)+' / '+profileImages.length;
  };
