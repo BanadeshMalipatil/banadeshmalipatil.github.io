@@ -620,6 +620,10 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     #friends .friend-photo[hidden]{display:none!important}
     #friends .friend-photo-lock{color:var(--muted);font-weight:800;font-size:1rem}
     #friends .friend-photo-lock[hidden]{display:none!important}
+    #friends .friend-photo-controls{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+    #friends .friend-photo-controls[hidden]{display:none!important}
+    #friends .friend-photo-controls button{border:1px solid var(--border);border-radius:9px;padding:7px 13px;background:var(--panel);color:var(--cyan);font-weight:800;cursor:pointer}
+    #friends .friend-photo-count{color:var(--muted);font-size:.85rem;font-weight:700;min-width:42px}
     #friends .friend-photo.rotate-photo{transform:rotate(90deg) scale(.78)!important}
     #friends .friend-photo.rotate-left{transform:rotate(-90deg) scale(.78)!important}
     #friends .friend-card h3{margin:13px 0 8px;color:#FFFF00}
@@ -639,7 +643,7 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
   <div class="friends-grid" id="friendsGrid"></div>
 <script>
 const FRIEND_PROFILES = [
- {name:"Advik",code:"3001advik",nickname:"kivdA 👂",image:"friends/PHO00091.JPG",rotate:true},
+ {name:"Advik",code:"3001advik",nickname:"kivdA 👂",images:["friends/PHO00091.JPG","friends/PHO00058.JPG","friends/PHO00059.JPG","friends/PHO00090.JPG"]},
  {name:"Ananthesh",code:"2003ananthesh",nickname:"Firefox Teesh 🦊",image:"friends/IMG_20261120_081007.jpg"},
  {name:"Arsh",code:"0306arsh",nickname:"ICSE 📚",image:"friends/ChatGPT%20Image%20Dec%2015,%202026,%2008_21_03%20PM.webp"},
  {name:"Bhuvan PT",code:"2bhuvan2",nickname:"BPT 🧮",image:"friends/WhatsApp%20Image%202026-11-19%20at%209.45.48%20PM.jpeg"},
@@ -671,6 +675,8 @@ const headingElements=new Map();
 const photoElements=new Map();
 const photoLockElements=new Map();
 
+const photoControlElements=new Map();
+const photoIndexByName=new Map();
 FRIEND_PROFILES.forEach(profile=>{
  const card=document.createElement('article');
  card.className='friend-card';
@@ -679,17 +685,40 @@ FRIEND_PROFILES.forEach(profile=>{
  const photoLock=document.createElement('div');
  photoLock.className='friend-photo-lock';
  photoLock.textContent='🔒 Photo locked';
+ const profileImages=profile.images || [profile.image];
+ let photoIndex=0;
  const photo=document.createElement('img');
  photo.className='friend-photo'+(profile.rotateLeft?' rotate-left':(profile.rotate?' rotate-photo':''));
  photo.alt=profile.name+' photo';
  photo.loading='lazy';
  photo.decoding='async';
  photo.hidden=true;
- photo.onerror=()=>{
-  photo.onerror=null;
-  photo.src='https://raw.githubusercontent.com/BanadeshMalipatil/banadeshmalipatil.github.io/main/'+profile.image;
+ const setPhoto=(index)=>{
+  photoIndex=(index+profileImages.length)%profileImages.length;
+  photo.src='/'+profileImages[photoIndex];
+  photo.onerror=()=>{
+   photo.onerror=null;
+   photo.src='https://raw.githubusercontent.com/BanadeshMalipatil/banadeshmalipatil.github.io/main/'+profileImages[photoIndex];
+  };
+  photoCount.textContent=(photoIndex+1)+' / '+profileImages.length;
  };
- photo.src='/'+profile.image;
+ const photoControls=document.createElement('div');
+ photoControls.className='friend-photo-controls';
+ photoControls.hidden=true;
+ const previousButton=document.createElement('button');
+ previousButton.type='button';
+ previousButton.textContent='‹';
+ previousButton.setAttribute('aria-label','Previous photo');
+ const photoCount=document.createElement('span');
+ photoCount.className='friend-photo-count';
+ const nextButton=document.createElement('button');
+ nextButton.type='button';
+ nextButton.textContent='›';
+ nextButton.setAttribute('aria-label','Next photo');
+ previousButton.addEventListener('click',()=>setPhoto(photoIndex-1));
+ nextButton.addEventListener('click',()=>setPhoto(photoIndex+1));
+ photoControls.append(previousButton,photoCount,nextButton);
+ setPhoto(0);
  photoWrap.append(photoLock,photo);
  const heading=document.createElement('h3');
  heading.textContent=profile.name.split('').map((char,index)=>char===' '?' ':index===0?char:'*').join('');
@@ -697,11 +726,13 @@ FRIEND_PROFILES.forEach(profile=>{
  const nickname=document.createElement('p');
  nickname.className='friend-nickname locked';
  nickname.textContent='🔒 Nickname locked';
- card.append(photoWrap,heading,nickname);
+ card.append(photoWrap,photoControls,heading,nickname);
  friendsGrid.appendChild(card);
  nicknameElements.set(profile.name,nickname);
  photoElements.set(profile.name,photo);
  photoLockElements.set(profile.name,photoLock);
+ photoControlElements.set(profile.name,photoControls);
+ photoIndexByName.set(profile.name,()=>photoIndex);
 });
 
 function lockFriendNicknames(){
@@ -714,6 +745,7 @@ function lockFriendNicknames(){
  });
  photoElements.forEach(element=>{element.hidden=true;});
  photoLockElements.forEach(element=>{element.hidden=false;});
+ photoControlElements.forEach(element=>{element.hidden=true;});
  friendCodeInput.value='';
  friendCodeStatus.textContent='';
  friendCodeReset.hidden=true;
@@ -729,6 +761,7 @@ friendCodeForm.addEventListener('submit',event=>{
    nickname.classList.remove('locked');
    photoElements.get(profile.name).hidden=false;
    photoLockElements.get(profile.name).hidden=true;
+   photoControlElements.get(profile.name).hidden=!(profile.images && profile.images.length>1);
   });
   friendCodeStatus.textContent='✅ Master code accepted. All '+FRIEND_PROFILES.length+' profiles are unlocked.';
   friendCodeReset.hidden=false;
