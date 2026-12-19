@@ -368,6 +368,39 @@ footer{
   .actions .btn{font-size:.82rem;padding:10px 11px}
   .clock-time{font-size:1.45rem}
 }
+
+/* DISTINCT SECTION BACKGROUNDS — rich dark colour palette */
+main>section[id]{
+  position:relative;
+  padding:clamp(20px,3.2vw,34px);
+  border:1px solid #ffffff12;
+  border-radius:26px;
+  background:var(--section-bg,#18243a);
+  box-shadow:0 18px 48px #0003,inset 0 1px #ffffff0a;
+  overflow:hidden;
+}
+main>section[id]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,#ffffff0a,transparent 42%,#00000012);
+}
+main>section[id]>*{position:relative;z-index:1}
+#home{--section-bg:linear-gradient(135deg,#243B67,#1A2948)}
+#about,#interests{--section-bg:linear-gradient(135deg,#174D46,#12372F)}
+#gallery{--section-bg:linear-gradient(135deg,#49316B,#30234E)}
+#friends{--section-bg:linear-gradient(135deg,#71334D,#49253C)}
+#facts,#polls{--section-bg:linear-gradient(135deg,#665020,#453719)}
+#rate,#hello{--section-bg:linear-gradient(135deg,#414078,#2D2C59)}
+main>section[id] .panel,
+main>section[id] .interest,
+main>section[id] .fact,
+main>section[id] .gallery-card,
+main>section[id] .friend-card{
+  background:linear-gradient(145deg,#101a30ed,#0b1426ed);
+  border-color:#ffffff20;
+}
+@media(max-width:700px){
+  main>section[id]{padding:19px 15px;border-radius:20px}
+}
 </style>
 <style id="exam-lockdown-styles">
 html.exam-lockdown-active, html.exam-lockdown-active body {
