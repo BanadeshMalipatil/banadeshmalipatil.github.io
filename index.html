@@ -698,10 +698,10 @@ FRIEND_PROFILES.forEach(profile=>{
  const setPhoto=(index)=>{
   photoIndex=(index+profileImages.length)%profileImages.length;
   const imageSource=profileImages[photoIndex];
-  photo.src=/^https?:\\/\\//i.test(imageSource) ? imageSource : '/'+imageSource;
+  photo.src=/^https?:\/\//i.test(imageSource) ? imageSource : '/'+imageSource;
   photo.onerror=()=>{
    photo.onerror=null;
-   if(!/^https?:\\/\\//i.test(imageSource)){
+   if(!/^https?:\/\//i.test(imageSource)){
     photo.src='https://raw.githubusercontent.com/BanadeshMalipatil/banadeshmalipatil.github.io/main/'+imageSource;
    }
   };
@@ -757,7 +757,7 @@ function lockFriendNicknames(){
 }
 friendCodeForm.addEventListener('submit',event=>{
  event.preventDefault();
- const enteredCode=friendCodeInput.value.trim().replace(/\\s+/g,'').toUpperCase();
+ const enteredCode=friendCodeInput.value.trim().replace(/\s+/g,'').toUpperCase();
  if(enteredCode==='PAKISTAN'){
   FRIEND_PROFILES.forEach(profile=>{
    headingElements.get(profile.name).textContent=profile.name;
@@ -773,7 +773,7 @@ friendCodeForm.addEventListener('submit',event=>{
   friendCodeInput.value='';
   return;
  }
- const profile=FRIEND_PROFILES.find(item=>item.code.replace(/\\s+/g,'').toUpperCase()===enteredCode);
+ const profile=FRIEND_PROFILES.find(item=>item.code.replace(/\s+/g,'').toUpperCase()===enteredCode);
  if(!profile){
   friendCodeStatus.textContent='❌ Invalid code. Please check your unique code.';
   friendCodeInput.focus();
