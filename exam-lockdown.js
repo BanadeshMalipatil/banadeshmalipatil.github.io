@@ -1,10 +1,9 @@
 /* Daily DOOM/MADARA schedule — Asia/Kolkata (IST).
-   DOOM: 00:00–08:00, 16:00–20:28, 21:18–23:49.
-   MADARA: 08:00–16:00, 20:28–21:18, 23:49–00:00.
+   DOOM: 24 hours a day, every day.
+   MADARA: disabled until the schedule is changed in this file.
    Client-side visual lockout only; not secure access control. */
 (() => {
   "use strict";
-  const TZ = "Asia/Kolkata";
   const STYLE_ID = "banadesh-doom-breakdown-style";
   const ACTIVE = "doom-breakdown-active";
   const LOCK = "doom-outage-lock";
@@ -15,23 +14,8 @@
   ];
   let previousMode = null;
 
-  function minutesInIST() {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-    }).formatToParts(new Date());
-    return Number(parts.find(x => x.type === "hour").value) * 60 +
-      Number(parts.find(x => x.type === "minute").value);
-  }
-
-  function shouldBeDoom(min) {
-    // One-time temporary MADARA override for 20 Dec 2026, ending at 11:00 PM IST.
-    const dateParts = new Intl.DateTimeFormat("en-CA", {
-      timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
-    }).format(new Date());
-    if (dateParts === "2026-12-20" && min < 1380) return false;
-
-    return min < 480 || (min >= 960 && min < 1228) ||
-      (min >= 1278 && min < 1429);
+  function shouldBeDoom() {
+    return true;
   }
 
   function clearScreens() {
@@ -100,7 +84,7 @@
     showScreens();
   }
 
-  function refresh() { setMode(shouldBeDoom(minutesInIST())); }
+  function refresh() { setMode(shouldBeDoom()); }
   refresh();
   window.setInterval(refresh, 15000);
   document.addEventListener("visibilitychange", () => {
