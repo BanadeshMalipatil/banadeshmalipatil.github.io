@@ -616,7 +616,7 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     #friends .friend-code-status{min-height:24px;margin:12px 0 0;color:var(--cyan);font-weight:700}
     #friends .friends-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
     #friends .friend-card{overflow:hidden;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--border);text-align:center}
-    #friends .friend-photo-wrap{width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:13px;background:#081326;overflow:hidden}
+    #friends .friend-photo-wrap{width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:13px;background:#081326;overflow:hidden;touch-action:pan-y;user-select:none}
     #friends .friend-photo{width:100%;height:100%;object-fit:contain;display:block;border-radius:13px;background:#081326}
     #friends .friend-photo[hidden]{display:none!important}
     #friends .friend-photo-lock{color:var(--muted);font-weight:800;font-size:1rem}
@@ -723,6 +723,19 @@ FRIEND_PROFILES.forEach(profile=>{
  nextButton.setAttribute('aria-label','Next photo');
  previousButton.addEventListener('click',()=>setPhoto(photoIndex-1));
  nextButton.addEventListener('click',()=>setPhoto(photoIndex+1));
+ let swipeStartX=null;
+ photoWrap.addEventListener('pointerdown',event=>{
+  if(event.pointerType==='mouse' && event.button!==0)return;
+  swipeStartX=event.clientX;
+ });
+ photoWrap.addEventListener('pointerup',event=>{
+  if(swipeStartX===null)return;
+  const deltaX=event.clientX-swipeStartX;
+  swipeStartX=null;
+  if(Math.abs(deltaX)<35)return;
+  setPhoto(photoIndex+(deltaX<0?1:-1));
+ });
+ photoWrap.addEventListener('pointercancel',()=>{swipeStartX=null;});
  photoControls.append(previousButton,photoCount,nextButton);
  setPhoto(0);
  photoWrap.append(photoLock,photo);
@@ -786,7 +799,8 @@ friendCodeForm.addEventListener('submit',event=>{
  nickname.classList.remove('locked');
  photoElements.get(profile.name).hidden=false;
  photoLockElements.get(profile.name).hidden=true;
- friendCodeStatus.textContent='✅ '+profile.name+"'s photo and nickname are unlocked.";
+ photoControlElements.get(profile.name).hidden=!(profile.images && profile.images.length>1);
+ friendCodeStatus.textContent='✅ '+profile.name+"'s photos and nickname are unlocked. Swipe or use the arrows to browse.";
  friendCodeReset.hidden=false;
  friendCodeInput.value='';
 });
