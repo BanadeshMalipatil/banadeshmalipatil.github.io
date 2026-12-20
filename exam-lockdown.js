@@ -24,6 +24,12 @@
   }
 
   function shouldBeDoom(min) {
+    // One-time temporary MADARA override for 20 Dec 2026, ending at 11:00 PM IST.
+    const dateParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+    if (dateParts === "2026-12-20" && min < 1380) return false;
+
     return min < 480 || (min >= 960 && min < 1228) ||
       (min >= 1278 && min < 1429);
   }
