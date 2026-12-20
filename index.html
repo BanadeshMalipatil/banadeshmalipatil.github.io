@@ -639,7 +639,7 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
       <button class="btn primary" type="submit">Unlock my profile</button>
     </form>
     <p class="friend-code-status" id="friendCodeStatus" role="status" aria-live="polite"></p>
-    <button class="btn secondary" id="friendCodeReset" type="button" hidden>Lock all profiles</button>
+    <button class="btn secondary" id="friendCodeReset" type="button" hidden>TAKE ME TO MY PROFILE</button>
   </div>
   <div class="friends-grid" id="friendsGrid"></div>
 <script>
@@ -680,6 +680,7 @@ const photoLockElements=new Map();
 
 const photoControlElements=new Map();
 const photoIndexByName=new Map();
+let unlockedProfileName=null;
 FRIEND_PROFILES.forEach(profile=>{
  const card=document.createElement('article');
  card.className='friend-card';
@@ -768,6 +769,8 @@ function lockFriendNicknames(){
  friendCodeInput.value='';
  friendCodeStatus.textContent='';
  friendCodeReset.hidden=true;
+ friendCodeReset.textContent='Lock all profiles';
+ unlockedProfileName=null;
 }
 friendCodeForm.addEventListener('submit',event=>{
  event.preventDefault();
@@ -783,7 +786,9 @@ friendCodeForm.addEventListener('submit',event=>{
    photoControlElements.get(profile.name).hidden=!(profile.images && profile.images.length>1);
   });
   friendCodeStatus.textContent='✅ Master code accepted. All '+FRIEND_PROFILES.length+' profiles are unlocked.';
+  friendCodeReset.textContent='Lock all profiles';
   friendCodeReset.hidden=false;
+  unlockedProfileName=null;
   friendCodeInput.value='';
   return;
  }
@@ -801,10 +806,23 @@ friendCodeForm.addEventListener('submit',event=>{
  photoLockElements.get(profile.name).hidden=true;
  photoControlElements.get(profile.name).hidden=!(profile.images && profile.images.length>1);
  friendCodeStatus.textContent='✅ '+profile.name+"'s photos and nickname are unlocked. Swipe or use the arrows to browse.";
+ unlockedProfileName=profile.name;
+ friendCodeReset.textContent='TAKE ME TO MY PROFILE';
  friendCodeReset.hidden=false;
  friendCodeInput.value='';
 });
-friendCodeReset.addEventListener('click',lockFriendNicknames);
+friendCodeReset.addEventListener('click',()=>{
+ if(unlockedProfileName){
+  const profileCard=headingElements.get(unlockedProfileName)?.closest('.friend-card');
+  if(profileCard){
+   profileCard.scrollIntoView({behavior:'smooth',block:'center'});
+   profileCard.setAttribute('tabindex','-1');
+   profileCard.focus({preventScroll:true});
+  }
+  return;
+ }
+ lockFriendNicknames();
+});
 </script>
 </section>
 
