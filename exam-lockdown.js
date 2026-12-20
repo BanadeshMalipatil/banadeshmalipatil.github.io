@@ -111,6 +111,33 @@
       color: #d66b75; opacity: .72;
       font: 700 9px ui-monospace,monospace; letter-spacing: 2px;
     }
+
+    /* DOOM specifically locks the Friends area, not just its appearance. */
+    body.doom-breakdown-active #friends > :not(.section-title):not(.doom-friends-lock) {
+      display: none !important;
+    }
+    body.doom-breakdown-active #friends .doom-friends-lock {
+      display: block !important;
+      max-width: 760px; margin: 24px auto; padding: clamp(24px,5vw,48px);
+      text-align: center; color: #ffd7da;
+      background: linear-gradient(145deg,#260b12,#100b10);
+      border: 1px solid #b83c4a; border-radius: 12px;
+      box-shadow: 0 0 35px #ff263333, inset 0 0 25px #ff263311;
+      font-family: ui-monospace,monospace;
+    }
+    body.doom-breakdown-active #friends .doom-friends-lock .doom-lock-code {
+      display: inline-block; margin: 12px 0; padding: 7px 12px;
+      border: 1px dashed #e15b68; color: #ff7b86; letter-spacing: 2px;
+      font-weight: 900;
+    }
+    body.doom-breakdown-active #friends .doom-friends-lock h3 {
+      color: #ff6674 !important; font-size: clamp(1.3rem,4vw,2rem);
+      margin: 8px 0 14px;
+    }
+    body.doom-breakdown-active #friends .doom-friends-lock p {
+      color: #e8b8bd; line-height: 1.7;
+    }
+
     @keyframes doom-screen-flicker {
       0%,96%,98%,100% { opacity: 1; }
       97% { opacity: .94; }
@@ -128,4 +155,23 @@
   document.head.appendChild(style);
   root.classList.add(CLASS_NAME);
   document.body.classList.add(CLASS_NAME);
+
+  // Replace the usable Friends UI with a DOOM lock screen for visitors.
+  const friendsSection = document.getElementById("friends");
+  if (friendsSection && !friendsSection.querySelector(".doom-friends-lock")) {
+    const lockScreen = document.createElement("div");
+    lockScreen.className = "doom-friends-lock";
+    lockScreen.setAttribute("role", "status");
+    lockScreen.innerHTML = `
+      <div style="font-size:2.4rem" aria-hidden="true">⛔</div>
+      <div class="doom-lock-code">ACCESS DENIED // ERR_451</div>
+      <h3>FRIENDS DATABASE OFFLINE</h3>
+      <p>Our profile systems are currently experiencing a critical failure.</p>
+      <p>Photo access, profile codes and navigation are temporarily unavailable.</p>
+      <div class="doom-lock-code">SYSTEM STATUS: CORRUPTED</div>
+    `;
+    const title = friendsSection.querySelector(".section-title");
+    if (title) title.insertAdjacentElement("afterend", lockScreen);
+    else friendsSection.prepend(lockScreen);
+  }
 })();
