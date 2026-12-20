@@ -11,7 +11,7 @@
   "use strict";
 
   // CONTROL SWITCH — only this value changes for DOOM / MADARA.
-  const DOOM_MODE_ENABLED = false;
+  const DOOM_MODE_ENABLED = true;
 
   const STYLE_ID = "banadesh-doom-breakdown-style";
   const CLASS_NAME = "doom-breakdown-active";
