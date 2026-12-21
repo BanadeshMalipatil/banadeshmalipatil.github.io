@@ -153,3 +153,30 @@
     if (!document.hidden) refresh();
   });
 })();
+
+/* Temporary all-profile master code.
+   To activate from the owner's FIREFOX chat command, set the expiry below
+   to the current Unix time in milliseconds plus 7,200,000 and commit.
+   Zero means inactive. Expiry is checked on every submission. */
+(() => {
+  "use strict";
+  const TEMP_MASTER_CODE = "ananthesh2hour";
+  const TEMP_MASTER_EXPIRES_AT = 0; // inactive until explicitly activated
+  const form = document.getElementById("friendCodeForm");
+  const input = document.getElementById("friendCodeInput");
+  const status = document.getElementById("friendCodeStatus");
+  if (!form || !input) return;
+  form.addEventListener("submit", event => {
+    const entered = input.value.trim().replace(/\\s+/g, "").toLowerCase();
+    if (entered !== TEMP_MASTER_CODE) return;
+    if (!TEMP_MASTER_EXPIRES_AT || Date.now() >= TEMP_MASTER_EXPIRES_AT) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (status) status.textContent = "That temporary master code is inactive or has expired.";
+      input.value = "";
+      return;
+    }
+    // Reuse the site's existing permanent master-unlock flow without changing it.
+    input.value = "PAKISTAN";
+  }, true);
+})();
