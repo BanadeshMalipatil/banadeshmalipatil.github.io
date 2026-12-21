@@ -699,6 +699,38 @@ function lockFriendNicknames(){
 friendCodeForm.addEventListener('submit',event=>{
  event.preventDefault();
  const enteredCode=friendCodeInput.value.trim().replace(/\s+/g,'').toUpperCase();
+ // Temporary all-profile master code: starts its two-hour window on first use in this browser.
+ const TEMP_MASTER_CODE='ANANTHESH2HOUR';
+ const TEMP_MASTER_KEY='banadesh_temp_master_expires_at';
+ if(enteredCode===TEMP_MASTER_CODE){
+  let expiresAt=Number(localStorage.getItem(TEMP_MASTER_KEY)||0);
+  if(!expiresAt || Date.now()>=expiresAt){
+   expiresAt=Date.now()+(2*60*60*1000);
+   localStorage.setItem(TEMP_MASTER_KEY,String(expiresAt));
+  }
+  if(Date.now()>=expiresAt){
+   localStorage.removeItem(TEMP_MASTER_KEY);
+   friendCodeStatus.textContent='⌛ This temporary master code has expired.';
+   friendCodeInput.value='';
+   return;
+  }
+  FRIEND_PROFILES.forEach(profile=>{
+   headingElements.get(profile.name).textContent=profile.name;
+   const nickname=nicknameElements.get(profile.name);
+   nickname.textContent=profile.nickname ? '"'+profile.nickname+'"' : '';
+   nickname.classList.remove('locked');
+   photoElements.get(profile.name).hidden=false;
+   photoLockElements.get(profile.name).hidden=true;
+   photoControlElements.get(profile.name).hidden=!(profile.images && profile.images.length>1);
+  });
+  const minutesLeft=Math.max(1,Math.ceil((expiresAt-Date.now())/60000));
+  friendCodeStatus.textContent='✅ Temporary master code accepted. All '+FRIEND_PROFILES.length+' profiles unlocked. Expires in about '+minutesLeft+' minutes.';
+  friendCodeReset.textContent='Lock all profiles';
+  friendCodeReset.hidden=false;
+  unlockedProfileName=null;
+  friendCodeInput.value='';
+  return;
+ }
  if(enteredCode==='PAKISTAN'){
   FRIEND_PROFILES.forEach(profile=>{
    headingElements.get(profile.name).textContent=profile.name;
