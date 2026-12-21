@@ -1718,6 +1718,7 @@ loadCommunityRatings();
  const close = () => {
    overlay.hidden = true;
    try { sessionStorage.setItem("ban-chat-arcade-announcement-seen", "yes"); } catch (_) {}
+   document.dispatchEvent(new Event("ban-chat-arcade-announcement-closed"));
  };
  overlay.querySelector(".announcement-close").addEventListener("click", close);
  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
@@ -1726,5 +1727,68 @@ loadCommunityRatings();
  });
 })();
 </script>
+
+<style id="delayed-review-popup-style">
+#delayed-review-popup{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:16px;background:#020611dc;backdrop-filter:blur(9px);font-family:system-ui,Arial,sans-serif}
+#delayed-review-popup[hidden]{display:none}
+#delayed-review-popup *{box-sizing:border-box}
+#delayed-review-popup .review-popup-card{position:relative;width:min(100%,470px);padding:clamp(24px,5vw,34px);border:1px solid #397da8;border-radius:22px;background:linear-gradient(145deg,#142944,#0a1427);color:#f1f6ff;box-shadow:0 24px 90px #000b}
+#delayed-review-popup .review-popup-close{position:absolute;top:10px;right:14px;border:0;background:transparent;color:#a9bfd5;font-size:28px;cursor:pointer}
+#delayed-review-popup .review-popup-kicker{color:#55dcff;font-size:.72rem;font-weight:900;letter-spacing:2px}
+#delayed-review-popup h2{margin:10px 0 12px;color:#f4f9ff;font-size:clamp(1.5rem,5vw,2rem)}
+#delayed-review-popup p{color:#c0cee0;line-height:1.7;margin:10px 0}
+#delayed-review-popup .review-popup-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+#delayed-review-popup .review-popup-links a{display:block;padding:12px 10px;border:1px solid #278fc2;border-radius:11px;background:#10335a;color:#fff;text-align:center;text-decoration:none;font-weight:800}
+#delayed-review-popup .review-popup-links a:last-child{background:#18294a}
+@media(max-width:360px){#delayed-review-popup .review-popup-links{grid-template-columns:1fr}}
+</style>
+<div id="delayed-review-popup" role="dialog" aria-modal="true" aria-labelledby="delayed-review-popup-title" hidden>
+ <div class="review-popup-card">
+  <button class="review-popup-close" type="button" aria-label="Close review reminder">×</button>
+  <div class="review-popup-kicker">A QUICK FAVOUR</div>
+  <h2 id="delayed-review-popup-title">Enjoying the website?</h2>
+  <p>Please take a moment to rate the website and write a review. Your feedback means a lot to me and helps make the website better!</p>
+  <p>For anything else, the Contact page is also available.</p>
+  <div class="review-popup-links">
+   <a href="#rate">⭐ Rate &amp; review</a>
+   <a href="contact.html">✉️ Contact page</a>
+  </div>
+ </div>
+</div>
+<script id="delayed-review-popup-script">
+(() => {
+ const popup=document.getElementById("delayed-review-popup");
+ if(!popup)return;
+ let seen=false;
+ try{seen=sessionStorage.getItem("delayed-review-popup-seen")==="yes"}catch(_){}
+ if(seen)return;
+ let visibleMs=0,lastTick=Date.now(),shown=false;
+ const show=()=>{
+  if(shown)return;
+  const firstPopup=document.getElementById("ban-chat-arcade-announcement");
+  if(firstPopup&&!firstPopup.hidden)return;
+  shown=true;popup.hidden=false;
+ };
+ const tick=()=>{
+  const now=Date.now();
+  if(!document.hidden)visibleMs+=now-lastTick;
+  lastTick=now;
+  if(visibleMs>=30000)show();
+ };
+ const ticker=setInterval(tick,250);
+ document.addEventListener("visibilitychange",()=>{lastTick=Date.now()});
+ document.addEventListener("ban-chat-arcade-announcement-closed",show);
+ const close=()=>{
+  popup.hidden=true;
+  try{sessionStorage.setItem("delayed-review-popup-seen","yes")}catch(_){}
+  clearInterval(ticker);
+ };
+ popup.querySelector(".review-popup-close").addEventListener("click",close);
+ popup.addEventListener("click",event=>{if(event.target===popup)close()});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!popup.hidden)close()});
+ popup.querySelectorAll("a").forEach(link=>link.addEventListener("click",close));
+})();
+</script>
+
 </body>
 </html>
