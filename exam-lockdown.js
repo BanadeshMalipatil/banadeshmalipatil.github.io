@@ -97,55 +97,6 @@
   }
 
 
-  function showAnnouncement() {
-    if (document.getElementById("banadesh-board-notice")) return;
-    const overlay = document.createElement("div");
-    overlay.id = "banadesh-board-notice";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-labelledby", "banadesh-notice-title");
-    overlay.innerHTML = `
-      <div class="banadesh-notice-card">
-        <button class="banadesh-notice-close" type="button" aria-label="Close notice">×</button>
-        <div class="banadesh-notice-icon" aria-hidden="true">📢</div>
-        <div class="banadesh-notice-kicker">IMPORTANT NOTICE</div>
-        <h2 id="banadesh-notice-title">A quick update</h2>
-        <p>We sincerely apologize for the inconvenience and issues currently affecting the website, especially for mobile users.</p>
-        <p>We are aware of the problems and are working towards improving your experience. Due to upcoming board examinations, <strong>all major fixes and improvements will be addressed after the board exams.</strong></p>
-        <p>Thank you for your patience, understanding and continued support.</p>
-        <div class="banadesh-notice-signoff">— Banadesh Website Team</div>
-        <button class="banadesh-notice-ok" type="button">Got it</button>
-      </div>`;
-    const style = document.createElement("style");
-    style.textContent = `
-      #banadesh-board-notice{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:18px;background:#020611c9;backdrop-filter:blur(9px);font-family:system-ui,Arial,sans-serif}
-      #banadesh-board-notice *{box-sizing:border-box}
-      #banadesh-board-notice .banadesh-notice-card{position:relative;width:min(100%,520px);max-height:min(88vh,760px);overflow:auto;padding:clamp(24px,5vw,38px);border:1px solid #367ca7;border-radius:22px;background:linear-gradient(145deg,#142944,#0a1427);color:#f1f6ff;box-shadow:0 24px 90px #000b,0 0 35px #00cfff22}
-      #banadesh-board-notice .banadesh-notice-close{position:absolute;top:10px;right:14px;border:0;background:transparent;color:#a9bfd5;font-size:30px;cursor:pointer}
-      #banadesh-board-notice .banadesh-notice-icon{font-size:2rem}
-      #banadesh-board-notice .banadesh-notice-kicker{margin-top:9px;color:#55dcff;font-size:.72rem;font-weight:900;letter-spacing:2px}
-      #banadesh-board-notice h2{margin:10px 0 18px;color:#f4f9ff;font-size:clamp(1.6rem,5vw,2.1rem)}
-      #banadesh-board-notice p{color:#c0cee0;line-height:1.7;font-size:.96rem}
-      #banadesh-board-notice strong{color:#fff}
-      #banadesh-board-notice .banadesh-notice-signoff{margin-top:18px;color:#55dcff;font-weight:800}
-      #banadesh-board-notice .banadesh-notice-ok{display:block;width:100%;margin-top:24px;padding:12px 18px;border:1px solid #278fc2;border-radius:12px;background:linear-gradient(100deg,#087bc0,#1553ad);color:#fff;font:800 1rem system-ui;cursor:pointer}
-      @media(max-width:420px){#banadesh-board-notice{padding:12px}#banadesh-board-notice .banadesh-notice-card{padding:25px 20px;border-radius:18px}}
-    `;
-    document.head.appendChild(style);
-    document.body.appendChild(overlay);
-    const close = () => { overlay.remove(); style.remove(); };
-    overlay.querySelector(".banadesh-notice-close").addEventListener("click", close);
-    overlay.querySelector(".banadesh-notice-ok").addEventListener("click", close);
-    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
-    document.addEventListener("keydown", function onKey(event) {
-      if (event.key === "Escape" && document.getElementById("banadesh-board-notice")) {
-        close();
-        document.removeEventListener("keydown", onKey);
-      }
-    });
-  }
-  showAnnouncement();
-
   function refresh() { setMode(shouldBeDoom()); }
   refresh();
   window.setInterval(refresh, 15000);
