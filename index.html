@@ -704,13 +704,12 @@ friendCodeForm.addEventListener('submit',event=>{
  const TEMP_MASTER_KEY='banadesh_temp_master_expires_at';
  if(enteredCode===TEMP_MASTER_CODE){
   let expiresAt=Number(localStorage.getItem(TEMP_MASTER_KEY)||0);
-  if(!expiresAt || Date.now()>=expiresAt){
+  if(!expiresAt){
    expiresAt=Date.now()+(2*60*60*1000);
    localStorage.setItem(TEMP_MASTER_KEY,String(expiresAt));
   }
   if(Date.now()>=expiresAt){
-   localStorage.removeItem(TEMP_MASTER_KEY);
-   friendCodeStatus.textContent='⌛ This temporary master code has expired.';
+   friendCodeStatus.textContent='⌛ This temporary master code has expired. It cannot be restarted from this browser.';
    friendCodeInput.value='';
    return;
   }
