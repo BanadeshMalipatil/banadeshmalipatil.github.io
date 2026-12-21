@@ -1717,9 +1717,8 @@ loadCommunityRatings();
  if (alreadyShown) return;
  overlay.hidden = false;
  const close = () => {
-   overlay.hidden = true;
    try { sessionStorage.setItem("ban-chat-arcade-announcement-seen", "yes"); } catch (_) {}
-   document.dispatchEvent(new Event("ban-chat-arcade-announcement-closed"));
+   overlay.remove();
  };
  overlay.querySelector(".announcement-close").addEventListener("click", close);
  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
@@ -1778,7 +1777,6 @@ loadCommunityRatings();
  };
  const ticker=setInterval(tick,250);
  document.addEventListener("visibilitychange",()=>{lastTick=Date.now()});
- document.addEventListener("ban-chat-arcade-announcement-closed",show);
  const close=()=>{
   popup.hidden=true;
   try{sessionStorage.setItem("delayed-review-popup-seen","yes")}catch(_){}
