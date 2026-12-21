@@ -161,7 +161,7 @@
 (() => {
   "use strict";
   const TEMP_MASTER_CODE = "ananthesh2hour";
-  const TEMP_MASTER_EXPIRES_AT = 0; // inactive until explicitly activated
+  const TEMP_MASTER_EXPIRES_AT = 1797877838691; // inactive until explicitly activated
   const form = document.getElementById("friendCodeForm");
   const input = document.getElementById("friendCodeInput");
   const status = document.getElementById("friendCodeStatus");
