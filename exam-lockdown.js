@@ -1,6 +1,5 @@
-/* Daily DOOM/MADARA schedule — Asia/Kolkata (IST).
-   DOOM: 24 hours a day, every day.
-   MADARA: disabled until the schedule is changed in this file.
+/* MADARA override through 31 January 2027 (IST).
+   From 1 February 2027, resume the previously agreed daily DOOM/MADARA schedule.
    Client-side visual lockout only; not secure access control. */
 (() => {
   "use strict";
@@ -15,7 +14,20 @@
   let previousMode = null;
 
   function shouldBeDoom() {
-    return true;
+    // Keep the site in MADARA mode through 31 Jan 2027, India time.
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date());
+    const value = type => Number(parts.find(part => part.type === type)?.value || 0);
+    const dateKey = value("year") * 10000 + value("month") * 100 + value("day");
+    if (dateKey <= 20270131) return false;
+
+    // Resume the agreed schedule from 1 Feb 2027 (minutes after midnight).
+    const minute = value("hour") * 60 + value("minute");
+    return minute < 8 * 60 ||
+      (minute >= 16 * 60 && minute < 20 * 60 + 28) ||
+      (minute >= 21 * 60 + 18 && minute < 23 * 60 + 49);
   }
 
   function clearScreens() {
