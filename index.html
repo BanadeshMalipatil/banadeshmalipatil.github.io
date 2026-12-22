@@ -1801,5 +1801,65 @@ loadCommunityRatings();
 })();
 </script>
 
+
+<style id="banadesh-cinematic-upgrade">
+#banadesh-cinematic-upgrade{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 35%,#153b63 0%,#081326 48%,#030712 100%);color:#f1f6ff;text-align:center;opacity:1;visibility:visible;transition:opacity .65s ease,visibility .65s ease}
+#banadesh-cinematic-upgrade.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#banadesh-cinematic-upgrade .cinematic-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;background-image:radial-gradient(2px 2px at 15% 22%,#b9f3ff99 45%,transparent 55%),radial-gradient(1px 1px at 75% 18%,#fff9 45%,transparent 55%),radial-gradient(2px 2px at 84% 72%,#8deaff99 45%,transparent 55%),radial-gradient(1px 1px at 28% 81%,#fff9 45%,transparent 55%);background-size:340px 280px}
+#banadesh-cinematic-upgrade .cinematic-content{position:relative;z-index:1;width:min(100%,620px);animation:banadesh-rise .8s both}
+#banadesh-cinematic-upgrade .cinematic-kicker{color:#6be7ff;font-size:.75rem;font-weight:900;letter-spacing:4px;text-transform:uppercase}
+#banadesh-cinematic-upgrade h2{margin:18px 0 12px;font-size:clamp(3rem,10vw,6.5rem);line-height:.98;letter-spacing:-.065em}
+#banadesh-cinematic-upgrade p{color:#b8c9df;line-height:1.7;margin:0 auto 26px;max-width:430px}
+#banadesh-cinematic-upgrade .cinematic-enter{border:1px solid #65dfff;border-radius:999px;padding:14px 27px;background:linear-gradient(110deg,#087bc0,#1553ad);color:white;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 0 30px #16b9ff44;transition:transform .2s,box-shadow .2s}
+#banadesh-cinematic-upgrade .cinematic-enter:hover{transform:translateY(-3px);box-shadow:0 0 42px #16b9ff88}
+#banadesh-cinematic-upgrade .cinematic-loader{width:min(230px,65vw);height:3px;margin:0 auto 25px;border-radius:8px;background:#24415f;overflow:hidden}
+#banadesh-cinematic-upgrade .cinematic-loader span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#35b8ff,#00e5ff);transform:scaleX(0);transform-origin:left;animation:banadesh-load 1s ease forwards}
+#banadesh-cinematic-upgrade .cinematic-enter[hidden]{display:none}
+@keyframes banadesh-load{to{transform:scaleX(1)}}
+@keyframes banadesh-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.banadesh-cursor-glow{position:fixed;z-index:2147482000;left:0;top:0;width:9px;height:9px;border-radius:50%;pointer-events:none;background:#63eaff;box-shadow:0 0 12px 4px #35b8ff88;animation:banadesh-cursor-fade .55s ease-out forwards}
+@keyframes banadesh-cursor-fade{to{opacity:0;transform:scale(3)}}
+@media(hover:none),(pointer:coarse){.banadesh-cursor-glow{display:none}}
+@media(prefers-reduced-motion:reduce){#banadesh-cinematic-upgrade,#banadesh-cinematic-upgrade .cinematic-content{animation:none!important;transition:none!important}.banadesh-cursor-glow{display:none!important}}
+</style>
+<div id="banadesh-cinematic-upgrade" role="dialog" aria-modal="true" aria-labelledby="banadesh-cinematic-title">
+ <div class="cinematic-stars" aria-hidden="true"></div>
+ <div class="cinematic-content">
+  <div class="cinematic-kicker">WELCOME TO MY UNIVERSE</div>
+  <h2 id="banadesh-cinematic-title"><span class="gradient">BANADESH</span></h2>
+  <p>A little corner of the internet for technology, creativity, friends and adventures.</p>
+  <div class="cinematic-loader" aria-hidden="true"><span></span></div>
+  <button class="cinematic-enter" id="banadesh-cinematic-enter" type="button" hidden>ENTER WEBSITE&nbsp; ↗</button>
+ </div>
+</div>
+<script id="banadesh-cinematic-upgrade-script">
+(() => {
+ const screen=document.getElementById("banadesh-cinematic-upgrade");
+ const enter=document.getElementById("banadesh-cinematic-enter");
+ if(!screen||!enter)return;
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const finish=()=>{screen.classList.add("is-hidden");document.body.style.overflow="";try{sessionStorage.setItem("banadeshIntroSeen","yes")}catch(_){}};
+ let seen=false;try{seen=sessionStorage.getItem("banadeshIntroSeen")==="yes"}catch(_){}
+ if(seen){screen.remove();return}
+ document.body.style.overflow="hidden";
+ window.setTimeout(()=>{enter.hidden=false},reduce?0:1050);
+ enter.addEventListener("click",finish);
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!enter.hidden)finish()});
+})();
+</script>
+<script id="banadesh-cursor-effects">
+(() => {
+ if(!window.matchMedia||!window.matchMedia("(hover: hover) and (pointer: fine)").matches)return;
+ if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ let last=0;
+ document.addEventListener("pointermove",event=>{
+  const now=performance.now();if(now-last<55)return;last=now;
+  const dot=document.createElement("span");dot.className="banadesh-cursor-glow";
+  dot.style.left=event.clientX+"px";dot.style.top=event.clientY+"px";
+  document.body.appendChild(dot);window.setTimeout(()=>dot.remove(),600);
+ },{passive:true});
+})();
+</script>
+
 </body>
 </html>
