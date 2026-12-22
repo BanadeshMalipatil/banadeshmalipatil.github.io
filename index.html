@@ -1726,16 +1726,25 @@ loadCommunityRatings();
  if (!overlay) return;
  let alreadyShown = false;
  try { alreadyShown = sessionStorage.getItem("ban-chat-arcade-announcement-seen") === "yes"; } catch (_) {}
- const intro = document.getElementById("banadesh-cinematic-upgrade");
- const introSeen = (() => { try { return sessionStorage.getItem("banadeshIntroSeen") === "yes"; } catch (_) { return false; } })();
  if (alreadyShown) { overlay.remove(); return; }
  const reveal = () => {
    if (!overlay.isConnected || overlay.dataset.opened === "yes") return;
    overlay.dataset.opened = "yes";
    overlay.hidden = false;
  };
- if (!intro || introSeen || intro.classList.contains("is-hidden")) reveal();
- else document.addEventListener("banadesh:intro-finished", reveal, { once:true });
+ // This script appears before the welcome-screen markup. Wait until the full
+ // document is parsed before deciding whether the intro has already finished.
+ const queueAnnouncementAfterWelcome = () => {
+   const intro = document.getElementById("banadesh-cinematic-upgrade");
+   const introSeen = (() => { try { return sessionStorage.getItem("banadeshIntroSeen") === "yes"; } catch (_) { return false; } })();
+   if (!intro || introSeen || intro.classList.contains("is-hidden")) reveal();
+   else document.addEventListener("banadesh:intro-finished", reveal, { once:true });
+ };
+ if (document.readyState === "loading") {
+   document.addEventListener("DOMContentLoaded", queueAnnouncementAfterWelcome, { once:true });
+ } else {
+   queueAnnouncementAfterWelcome();
+ }
  const close = () => {
    try { sessionStorage.setItem("ban-chat-arcade-announcement-seen", "yes"); } catch (_) {}
    overlay.hidden = true;
