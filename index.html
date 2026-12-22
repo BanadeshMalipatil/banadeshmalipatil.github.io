@@ -565,6 +565,9 @@ html.exam-lockdown-active body > *:not(#exam-lockdown) { display:none!important;
     #friends .friend-photo-controls[hidden]{display:none!important}
     #friends .friend-photo-controls button{border:1px solid var(--border);border-radius:9px;padding:7px 13px;background:var(--panel);color:var(--cyan);font-weight:800;cursor:pointer}
     #friends .friend-photo-count{color:var(--muted);font-size:.85rem;font-weight:700;min-width:42px}
+    #friends .friend-download{display:block;margin:10px auto 0;padding:9px 15px;border:1px solid #278fc2;border-radius:10px;background:#10335a;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+    #friends .friend-download[hidden]{display:none!important}
+    #friends .friend-download:disabled{opacity:.6;cursor:wait}
     #friends .friend-photo.rotate-photo{transform:rotate(90deg) scale(.78)!important}
     #friends .friend-photo.rotate-left{transform:rotate(-90deg) scale(.78)!important}
     #friends .friend-card h3{margin:13px 0 8px;color:#FFFF00}
@@ -619,6 +622,7 @@ const photoElements=new Map();
 const photoLockElements=new Map();
 
 const photoControlElements=new Map();
+const downloadButtons=new Map();
 const photoIndexByName=new Map();
 let unlockedProfileName=null;
 FRIEND_PROFILES.forEach(profile=>{
@@ -652,6 +656,37 @@ FRIEND_PROFILES.forEach(profile=>{
  const photoControls=document.createElement('div');
  photoControls.className='friend-photo-controls';
  photoControls.hidden=true;
+ const downloadButton=document.createElement('button');
+ downloadButton.type='button';
+ downloadButton.className='friend-download';
+ downloadButton.textContent='⬇ Download this photo';
+ downloadButton.hidden=true;
+ downloadButton.addEventListener('click',async()=>{
+  if(!photo.src)return;
+  const originalLabel='⬇ Download this photo';
+  downloadButton.disabled=true;
+  downloadButton.textContent='Preparing download…';
+  try{
+   const response=await fetch(photo.src);
+   if(!response.ok)throw new Error('Image request failed');
+   const blob=await response.blob();
+   const objectUrl=URL.createObjectURL(blob);
+   const link=document.createElement('a');
+   const extension=(new URL(photo.src)).pathname.split('.').pop().split('?')[0]||'jpg';
+   link.href=objectUrl;
+   link.download=profile.name.replace(/[^a-z0-9_-]+/gi,'_')+'_photo_'+(photoIndex+1)+'.'+extension;
+   document.body.appendChild(link);
+   link.click();
+   link.remove();
+   setTimeout(()=>URL.revokeObjectURL(objectUrl),1500);
+   downloadButton.textContent='✓ Download started';
+   setTimeout(()=>{downloadButton.textContent=originalLabel;},1800);
+  }catch(error){
+   downloadButton.textContent='Open photo to save';
+   window.open(photo.src,'_blank','noopener');
+   setTimeout(()=>{downloadButton.textContent=originalLabel;},2200);
+  }finally{downloadButton.disabled=false;}
+ });
  const previousButton=document.createElement('button');
  previousButton.type='button';
  previousButton.textContent='‹';
@@ -686,12 +721,14 @@ FRIEND_PROFILES.forEach(profile=>{
  const nickname=document.createElement('p');
  nickname.className='friend-nickname locked';
  nickname.textContent='🔒 Nickname locked';
- card.append(photoWrap,photoControls,heading,nickname);
+ card.append(photoWrap,photoControls,downloadButton,heading,nickname);
  friendsGrid.appendChild(card);
  nicknameElements.set(profile.name,nickname);
  photoElements.set(profile.name,photo);
  photoLockElements.set(profile.name,photoLock);
  photoControlElements.set(profile.name,photoControls);
+ downloadButton.dataset.profile=profile.name;
+ downloadButtons.set(profile.name,downloadButton);
  photoIndexByName.set(profile.name,()=>photoIndex);
 });
 
@@ -706,6 +743,7 @@ function lockFriendNicknames(){
  photoElements.forEach(element=>{element.hidden=true;});
  photoLockElements.forEach(element=>{element.hidden=false;});
  photoControlElements.forEach(element=>{element.hidden=true;});
+ downloadButtons.forEach(element=>{element.hidden=true;element.disabled=false;element.textContent='⬇ Download this photo';});
  friendCodeInput.value='';
  friendCodeStatus.textContent='';
  friendCodeReset.hidden=true;
@@ -725,6 +763,8 @@ friendCodeForm.addEventListener('submit',event=>{
    photoElements.get(profile.name).hidden=false;
    photoLockElements.get(profile.name).hidden=true;
    photoControlElements.get(profile.name).hidden=!(profile.images && profile.images.length>1);
+ downloadButtons.get(profile.name).hidden=false;
+   downloadButtons.get(profile.name).hidden=false;
   });
   friendCodeStatus.textContent='✅ Master code accepted. All '+FRIEND_PROFILES.length+' profiles are unlocked.';
   friendCodeReset.textContent='Lock all profiles';
