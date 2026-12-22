@@ -1726,11 +1726,21 @@ loadCommunityRatings();
  if (!overlay) return;
  let alreadyShown = false;
  try { alreadyShown = sessionStorage.getItem("ban-chat-arcade-announcement-seen") === "yes"; } catch (_) {}
- if (alreadyShown) return;
- overlay.hidden = false;
+ const intro = document.getElementById("banadesh-cinematic-upgrade");
+ const introSeen = (() => { try { return sessionStorage.getItem("banadeshIntroSeen") === "yes"; } catch (_) { return false; } })();
+ if (alreadyShown) { overlay.remove(); return; }
+ const reveal = () => {
+   if (!overlay.isConnected || overlay.dataset.opened === "yes") return;
+   overlay.dataset.opened = "yes";
+   overlay.hidden = false;
+ };
+ if (!intro || introSeen || intro.classList.contains("is-hidden")) reveal();
+ else document.addEventListener("banadesh:intro-finished", reveal, { once:true });
  const close = () => {
    try { sessionStorage.setItem("ban-chat-arcade-announcement-seen", "yes"); } catch (_) {}
+   overlay.hidden = true;
    overlay.remove();
+   window.dispatchEvent(new CustomEvent("banadesh:announcement-closed"));
  };
  overlay.querySelector(".announcement-close").addEventListener("click", close);
  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
@@ -1773,26 +1783,24 @@ loadCommunityRatings();
  if(!popup)return;
  let seen=false;
  try{seen=sessionStorage.getItem("delayed-review-popup-seen")==="yes"}catch(_){}
- if(seen)return;
- let visibleMs=0,lastTick=Date.now(),shown=false;
+ if(seen){popup.remove();return;}
+ let shown=false,timer=null;
  const show=()=>{
   if(shown)return;
-  const firstPopup=document.getElementById("ban-chat-arcade-announcement");
-  if(firstPopup&&!firstPopup.hidden)return;
   shown=true;popup.hidden=false;
  };
- const tick=()=>{
-  const now=Date.now();
-  if(!document.hidden)visibleMs+=now-lastTick;
-  lastTick=now;
-  if(visibleMs>=30000)show();
+ const startAfterAnnouncement=()=>{
+  if(shown||timer!==null)return;
+  timer=window.setTimeout(show,10000);
  };
- const ticker=setInterval(tick,250);
- document.addEventListener("visibilitychange",()=>{lastTick=Date.now()});
+ const announcement=document.getElementById("ban-chat-arcade-announcement");
+ const announcementSeen=(()=>{try{return sessionStorage.getItem("ban-chat-arcade-announcement-seen")==="yes"}catch(_){return false}})();
+ if(announcementSeen||!announcement||!announcement.isConnected) startAfterAnnouncement();
+ else window.addEventListener("banadesh:announcement-closed",startAfterAnnouncement,{once:true});
  const close=()=>{
   popup.hidden=true;
   try{sessionStorage.setItem("delayed-review-popup-seen","yes")}catch(_){}
-  clearInterval(ticker);
+  if(timer!==null)clearTimeout(timer);
  };
  popup.querySelector(".review-popup-close").addEventListener("click",close);
  popup.addEventListener("click",event=>{if(event.target===popup)close()});
@@ -1841,7 +1849,7 @@ loadCommunityRatings();
  const close=document.getElementById("banadesh-cinematic-close");
  if(!screen||!enter||!close)return;
  const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const finish=()=>{screen.classList.add("is-hidden");document.body.style.overflow="";try{sessionStorage.setItem("banadeshIntroSeen","yes")}catch(_){}};
+ const finish=()=>{if(screen.classList.contains("is-hidden"))return;screen.classList.add("is-hidden");document.body.style.overflow="";try{sessionStorage.setItem("banadeshIntroSeen","yes")}catch(_){}window.dispatchEvent(new CustomEvent("banadesh:intro-finished"));};
  let seen=false;try{seen=sessionStorage.getItem("banadeshIntroSeen")==="yes"}catch(_){}
  if(seen){screen.remove();return}
  document.body.style.overflow="hidden";
